@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendrier LR Investissement — Suivi des catalyseurs</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E1116'/%3E%3Cpath d='M6 22l5-9 5 5 4-11 6 15' stroke='%23C9A227' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg: #0E1116;
+    --surface: #151A21;
+    --surface-2: #1B222C;
+    --surface-3: #212A35;
+    --border: #262E38;
+    --border-soft: #1E2530;
+    --text: #E7EAF0;
+    --text-muted: #8A93A3;
+    --text-faint: #596271;
+    --accent: #C9A227;
+    --accent-strong: #E8C34A;
+    --accent-soft: rgba(201,162,39,0.14);
+    --accent-soft-2: rgba(201,162,39,0.28);
+    --impact-low: #5B6472;
+    --impact-med: #D9A441;
+    --impact-high: #F2C744;
+    --danger: #E5484D;
+    --danger-soft: rgba(229,72,77,0.14);
+    --ok: #3FB68B;
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --font-display: 'Avenir Next Condensed', 'Arial Narrow', 'Segoe UI Semibold', sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+    --shadow-1: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.35);
+  }
+
+  *{ box-sizing: border-box; }
+  html, body{ margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    background-image:
+      radial-gradient(1200px 600px at 85% -10%, rgba(201,162,39,0.05), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(63,182,139,0.04), transparent 60%);
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.45;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,h2,h3{ font-family: var(--font-display); font-weight: 700; margin: 0; letter-spacing: 0.01em; }
+  button{ font-family: inherit; }
+  input, textarea, select{ font-family: inherit; }
+
+  a{ color: var(--accent); }
+
+  ::selection{ background: var(--accent-soft-2); }
+
+  :focus-visible{
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  /* ---------- Layout shell ---------- */
+  .app{
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 20px 80px;
+  }
+
+  .app-header{
+    display:flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+  }
+  .eyebrow{
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .eyebrow .dot{
+    width:6px; height:6px; border-radius:50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ opacity: 1; }
+    50%{ opacity: 0.35; }
+  }
+  .app-title{ font-size: 30px; letter-spacing: 0.01em; }
+  .app-title small{
+    display:block;
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    letter-spacing: 0;
+  }
+
+  .stats{
+    display:flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .stat-card{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 14px;
+    min-width: 118px;
+  }
+  .stat-card .num{
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--accent-strong);
+    line-height: 1.1;
+  }
+  .stat-card .lbl{
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* ---------- Tabs ---------- */
+  .tabbar{
+    display:flex;
+    gap: 4px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab{
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 14.5px;
+    font-weight: 600;
+    padding: 10px 4px;
+    margin-right: 22px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    position: relative;
+    top: 1px;
+  }
+  .tab:hover{ color: var(--text); }
+  .tab[aria-selected="true"]{
+    color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+
+  .panel[hidden]{ display:none; }
+
+  /* ---------- Calendar toolbar ---------- */
+  .cal-toolbar{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .cal-nav{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+  }
+  .icon-btn{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 34px; height: 34px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size: 16px;
+  }
+  .icon-btn:hover{ background: var(--surface-3); border-color: var(--accent-soft-2); }
+  .month-label{
+    font-size: 19px;
+    min-width: 190px;
+    text-align:center;
+    text-transform: capitalize;
+  }
+  .btn{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .btn:hover{ background: var(--surface-3); border-color: var(--accent-soft-2); }
+  .btn-primary{
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #1B1503;
+  }
+  .btn-primary:hover{ background: var(--accent-strong); border-color: var(--accent-strong); }
+  .btn-danger{
+    background: transparent;
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  .btn-danger:hover{ background: var(--danger-soft); }
+  .btn-ghost{
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-muted);
+  }
+  .btn-ghost:hover{ color: var(--text); background: var(--surface-2); }
+
+  .month-jump{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    padding: 7px 8px;
+    font-size: 13px;
+    color-scheme: dark;
+  }
+
+  /* ---------- Calendar grid ---------- */
+  .weekday-row{
+    display:grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .weekday-row span{
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    text-align: center;
+    padding-bottom: 4px;
+  }
+
+  .cal-grid{
+    display:grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+
+  .day-cell{
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    min-height: 96px;
+    padding: 7px 7px 8px;
+    position: relative;
+    display:flex;
+    flex-direction: column;
+    transition: border-color .12s ease, background .12s ease;
+  }
+  .day-cell:hover{ border-color: var(--accent-soft-2); }
+  .day-cell.out{ opacity: 0.38; }
+  .day-cell.today{
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent-soft-2);
+  }
+  .day-cell.weekend .day-num{ color: var(--text-faint); }
+
+  .day-cell-head{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+  }
+  .day-num{
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .day-cell.today .day-num{
+    color: var(--accent-strong);
+    font-weight: 700;
+  }
+
+  .day-add{
+    background: transparent;
+    border: 1px dashed var(--border);
+    color: var(--text-faint);
+    width: 20px; height: 20px;
+    border-radius: 5px;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    display:flex; align-items:center; justify-content:center;
+    opacity: 0;
+    transition: opacity .12s ease;
+  }
+  .day-cell:hover .day-add, .day-add:focus-visible{ opacity: 1; }
+  .day-add:hover{ border-style: solid; border-color: var(--accent); color: var(--accent); }
+
+  .day-chips{
+    display:flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .chip{
+    display:flex;
+    align-items:center;
+    gap: 5px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 3px 6px;
+    font-size: 11px;
+    color: var(--text);
+    cursor: pointer;
+    text-align:left;
+    width: 100%;
+    overflow: hidden;
+  }
+  .chip:hover{ background: var(--surface-3); border-color: var(--accent-soft-2); }
+  .chip-dot{
+    width: 7px; height: 7px; border-radius: 50%;
+    flex: none;
+    background: var(--impact-low);
+  }
+  .chip-ticker{
+    font-family: var(--font-mono);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    flex: none;
+  }
+  .chip-label{
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .chip-more{
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    justify-content: center;
+    background: transparent;
+    border-style: dashed;
+  }
+
+  /* ---------- Titles page ---------- */
+  .titles-toolbar{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .search-wrap{
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+    max-width: 340px;
+  }
+  .search-wrap input{
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px 9px 32px;
+    font-size: 13.5px;
+  }
+  .search-wrap input::placeholder{ color: var(--text-faint); }
+  .search-wrap svg{
+    position:absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.5;
+  }
+
+  .titles-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+  }
+  .title-card{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 14px 12px;
+    display:flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .title-card-top{
+    display:flex;
+    justify-content: space-between;
+    align-items:flex-start;
+    gap: 8px;
+  }
+  .title-ticker{
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--accent-strong);
+    letter-spacing: 0.03em;
+  }
+  .title-name{
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+  .title-count{
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+  .title-notes{
+    font-size: 12.5px;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 16px;
+  }
+  .title-next{
+    font-size: 11.5px;
+    color: var(--text-faint);
+    border-top: 1px dashed var(--border);
+    padding-top: 8px;
+  }
+  .title-next strong{ color: var(--ok); font-weight: 600; }
+  .title-card-actions{
+    display:flex;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .title-card-actions .btn{ flex:1; padding: 6px 10px; font-size: 12.5px; }
+
+  .empty-state{
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-lg);
+    padding: 34px 20px;
+    text-align:center;
+    color: var(--text-muted);
+    font-size: 13.5px;
+    grid-column: 1 / -1;
+  }
+  .empty-state strong{ display:block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
+
+  /* ---------- Dialogs ---------- */
+  dialog{
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 0;
+    width: min(480px, 92vw);
+    box-shadow: var(--shadow-1);
+  }
+  dialog::backdrop{
+    background: rgba(6,8,11,0.7);
+    backdrop-filter: blur(2px);
+  }
+  .dlg-head{
+    padding: 18px 20px 12px;
+    border-bottom: 1px solid var(--border);
+    display:flex;
+    justify-content: space-between;
+    align-items:flex-start;
+    gap: 10px;
+  }
+  .dlg-head h2{ font-size: 18px; }
+  .dlg-head .sub{ font-size: 12px; color: var(--text-muted); margin-top: 3px; font-family: var(--font-mono); text-transform: capitalize; }
+  .dlg-close{
+    background: transparent; border: none; color: var(--text-muted);
+    font-size: 18px; cursor: pointer; line-height: 1; padding: 4px;
+  }
+  .dlg-close:hover{ color: var(--text); }
+  .dlg-body{ padding: 16px 20px 20px; max-height: 68vh; overflow-y: auto; }
+
+  .field{ margin-bottom: 13px; }
+  .field label{
+    display:block;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+  .field .req{ color: var(--accent); }
+  .field input, .field select, .field textarea{
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    padding: 9px 10px;
+    font-size: 13.5px;
+    color-scheme: dark;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    border-color: var(--accent);
+  }
+  .field textarea{ resize: vertical; min-height: 64px; }
+  .field-row{ display:flex; gap: 10px; }
+  .field-row .field{ flex:1; }
+  .field-error{
+    font-size: 12px;
+    color: var(--danger);
+    min-height: 14px;
+    margin-top: -6px;
+    margin-bottom: 8px;
+  }
+
+  .form-actions{
+    display:flex;
+    gap: 8px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+  .form-actions .btn{ flex: none; }
+  .form-actions .spacer{ flex: 1; }
+
+  .events-list{
+    display:flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .event-row{
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 9px;
+  }
+  .event-row .chip-dot{ flex:none; }
+  .event-row-main{ flex:1; min-width:0; }
+  .event-row-title{ font-size: 13px; font-weight: 600; }
+  .event-row-sub{ font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+  .event-row-actions{ display:flex; gap: 4px; }
+  .row-btn{
+    background: transparent; border: 1px solid var(--border); color: var(--text-muted);
+    border-radius: 5px; padding: 4px 8px; font-size: 11px; cursor: pointer;
+  }
+  .row-btn:hover{ color: var(--text); border-color: var(--accent-soft-2); }
+  .divider{ border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+  .form-heading{ font-size: 13px; font-weight: 700; margin-bottom: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translate(-50%, 10px);
+    background: var(--surface-3);
+    border: 1px solid var(--accent-soft-2);
+    color: var(--text);
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+    box-shadow: var(--shadow-1);
+    z-index: 50;
+  }
+  .toast.show{
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  footer.hint{
+    margin-top: 30px;
+    text-align:center;
+    font-size: 11.5px;
+    color: var(--text-faint);
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 760px){
+    .app{ padding: 18px 12px 60px; }
+    .app-title{ font-size: 24px; }
+    .day-cell{ min-height: 78px; padding: 5px 5px 6px; }
+    .chip-label{ display:none; }
+    .chip{ justify-content:center; }
+    .month-label{ min-width: 0; font-size: 16px; }
+    .stats{ display:none; }
+  }
+  @media (max-width: 480px){
+    .weekday-row span{ font-size: 9px; }
+    .day-num{ font-size: 11px; }
+    .day-cell{ min-height: 60px; }
+    .day-chips{ gap: 3px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <header class="app-header">
+    <div>
+      <div class="eyebrow"><span class="dot" aria-hidden="true"></span>LR Investissement</div>
+      <h1 class="app-title">Calendrier des catalyseurs
+        <small>Suivi des dates clés — juniors minières &amp; autres titres</small>
+      </h1>
+    </div>
+    <div class="stats" aria-hidden="true">
+      <div class="stat-card"><div class="num" id="statTitles">0</div><div class="lbl">Titres suivis</div></div>
+      <div class="stat-card"><div class="num" id="statUpcoming">0</div><div class="lbl">Catalyseurs à venir</div></div>
+      <div class="stat-card"><div class="num" id="statWeek">0</div><div class="lbl">Cette semaine</div></div>
+    </div>
+  </header>
+
+  <div class="tabbar" role="tablist" aria-label="Navigation">
+    <button class="tab" id="tab-cal" role="tab" aria-selected="true" aria-controls="panel-cal">Calendrier</button>
+    <button class="tab" id="tab-titles" role="tab" aria-selected="false" aria-controls="panel-titles" tabindex="-1">Titres</button>
+  </div>
+
+  <!-- ============ CALENDAR PANEL ============ -->
+  <section class="panel" id="panel-cal" role="tabpanel" aria-labelledby="tab-cal">
+    <div class="cal-toolbar">
+      <div class="cal-nav">
+        <button class="icon-btn" id="prevMonth" aria-label="Mois précédent">‹</button>
+        <h2 class="month-label" id="monthLabel">—</h2>
+        <button class="icon-btn" id="nextMonth" aria-label="Mois suivant">›</button>
+      </div>
+      <div class="cal-nav">
+        <label for="monthJump" style="font-size:11.5px;color:var(--text-muted);">Aller à</label>
+        <input type="month" class="month-jump" id="monthJump" aria-label="Aller directement à un mois">
+        <button class="btn" id="todayBtn">Aujourd'hui</button>
+      </div>
+    </div>
+
+    <div class="weekday-row" aria-hidden="true">
+      <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </section>
+
+  <!-- ============ TITLES PANEL ============ -->
+  <section class="panel" id="panel-titles" role="tabpanel" aria-labelledby="tab-titles" hidden>
+    <div class="titles-toolbar">
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="titleSearch" placeholder="Rechercher un symbole ou une compagnie…" aria-label="Rechercher un titre">
+      </div>
+      <button class="btn btn-primary" id="addTitleBtn">+ Nouveau titre</button>
+    </div>
+    <div class="titles-grid" id="titlesGrid"></div>
+  </section>
+
+  <footer class="hint">Les données sont enregistrées localement dans ton navigateur (localStorage) — rien n'est envoyé sur un serveur.</footer>
+</div>
+
+<!-- ============ DAY DIALOG (add/edit/list catalysts for a date) ============ -->
+<dialog id="dayDialog" aria-labelledby="dayDialogHeading">
+  <div class="dlg-head">
+    <div>
+      <h2 id="dayDialogHeading">Catalyseurs</h2>
+      <div class="sub" id="dayDialogSub">—</div>
+    </div>
+    <button class="dlg-close" id="dayDialogClose" aria-label="Fermer">✕</button>
+  </div>
+  <div class="dlg-body">
+    <div class="events-list" id="dayEventsList"></div>
+    <p id="dayEventsEmpty" style="font-size:12.5px;color:var(--text-faint);margin:0 0 14px;">Aucun catalyseur enregistré pour cette date.</p>
+
+    <hr class="divider">
+    <div class="form-heading" id="dayFormHeading">Ajouter un catalyseur</div>
+    <form id="dayEventForm" novalidate>
+      <input type="hidden" id="eventId">
+      <input type="hidden" id="eventDateKey">
+
+      <div class="field">
+        <label for="eventTitleSelect">Titre associé (optionnel)</label>
+        <select id="eventTitleSelect">
+          <option value="">— Aucun —</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="eventTitleInput">Catalyseur <span class="req">*</span></label>
+        <input type="text" id="eventTitleInput" placeholder="ex. Résultats de forage, financement, PEA…" maxlength="120">
+      </div>
+
+      <div class="field">
+        <label for="eventImpactSelect">Impact</label>
+        <select id="eventImpactSelect">
+          <option value="">— Non précisé —</option>
+          <option value="Faible">Faible</option>
+          <option value="Moyen">Moyen</option>
+          <option value="Élevé">Élevé</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="eventNoteInput">Note</label>
+        <textarea id="eventNoteInput" placeholder="Détails, source, contexte…" maxlength="2000"></textarea>
+      </div>
+
+      <div class="field-error" id="eventFormError" aria-live="polite"></div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="eventSaveBtn">Enregistrer</button>
+        <button type="button" class="btn btn-danger" id="eventDeleteBtn" hidden>Supprimer</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" id="eventResetBtn">Nouveau</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- ============ TITLE DIALOG (add/edit an investment title) ============ -->
+<dialog id="titleDialog" aria-labelledby="titleDialogHeading">
+  <div class="dlg-head">
+    <div><h2 id="titleDialogHeading">Nouveau titre</h2></div>
+    <button class="dlg-close" id="titleDialogClose2" aria-label="Fermer">✕</button>
+  </div>
+  <div class="dlg-body">
+    <form id="titleForm" novalidate>
+      <input type="hidden" id="titleId">
+      <div class="field-row">
+        <div class="field">
+          <label for="titleTicker">Symbole <span class="req">*</span></label>
+          <input type="text" id="titleTicker" maxlength="12" placeholder="ex. LFLR" style="text-transform:uppercase;">
+        </div>
+      </div>
+      <div class="field">
+        <label for="titleName">Nom de la compagnie</label>
+        <input type="text" id="titleName" maxlength="140" placeholder="ex. Lefroy Exploration">
+      </div>
+      <div class="field">
+        <label for="titleNotes">Notes / thèse</label>
+        <textarea id="titleNotes" maxlength="4000" placeholder="Thèse d'investissement, niveaux clés, contexte…"></textarea>
+      </div>
+      <div class="field-error" id="titleFormError" aria-live="polite"></div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="titleSaveBtn">Enregistrer</button>
+        <button type="button" class="btn btn-danger" id="titleDeleteBtn" hidden>Supprimer</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" id="titleCancelBtn">Annuler</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===========================================================
+     Storage keys & state
+  =========================================================== */
+  var STORAGE_TITLES = "lrcal_titles_v1";
+  var STORAGE_EVENTS = "lrcal_events_v1";
+
+  var state = {
+    titles: [],        // [{id, ticker, name, notes, createdAt}]
+    events: {},         // { "YYYY-MM-DD": [{id, title, note, investmentTitleId, impact, createdAt, updatedAt}] }
+    viewYear: new Date().getFullYear(),
+    viewMonth: new Date().getMonth(), // 0-11
+    titleSearch: ""
+  };
+
+  var MONTHS_FR = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  var IMPACT_COLOR = { "Faible":"var(--impact-low)", "Moyen":"var(--impact-med)", "Élevé":"var(--impact-high)", "":"var(--text-faint)" };
+  var IMPACT_ORDER = { "Élevé":3, "Moyen":2, "Faible":1, "":0 };
+
+  /* ===========================================================
+     Utilities
+  =========================================================== */
+  function uid(){
+    if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,9);
+  }
+
+  function pad2(n){ return String(n).padStart(2,"0"); }
+
+  function formatDateKey(date){
+    return date.getFullYear() + "-" + pad2(date.getMonth()+1) + "-" + pad2(date.getDate());
+  }
+
+  function parseDateKey(key){
+    var parts = key.split("-").map(Number);
+    return new Date(parts[0], parts[1]-1, parts[2]);
+  }
+
+  function formatLongDate(date){
+    var weekdays = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+    return weekdays[date.getDay()] + " " + date.getDate() + " " + MONTHS_FR[date.getMonth()] + " " + date.getFullYear();
+  }
+
+  function escapeHtml(str){
+    var div = document.createElement("div");
+    div.textContent = str == null ? "" : String(str);
+    return div.innerHTML;
+  }
+
+  function todayKey(){ return formatDateKey(new Date()); }
+
+  function addDaysKey(baseDate, days){
+    var d = new Date(baseDate);
+    d.setDate(d.getDate() + days);
+    return formatDateKey(d);
+  }
+
+  /* ===========================================================
+     Persistence
+  =========================================================== */
+  function loadState(){
+    try{
+      var t = JSON.parse(localStorage.getItem(STORAGE_TITLES) || "[]");
+      state.titles = Array.isArray(t) ? t : [];
+    }catch(e){ state.titles = []; }
+    try{
+      var ev = JSON.parse(localStorage.getItem(STORAGE_EVENTS) || "{}");
+      state.events = (ev && typeof ev === "object") ? ev : {};
+    }catch(e){ state.events = {}; }
+  }
+
+  function saveTitles(){
+    localStorage.setItem(STORAGE_TITLES, JSON.stringify(state.titles));
+  }
+  function saveEvents(){
+    localStorage.setItem(STORAGE_EVENTS, JSON.stringify(state.events));
+  }
+
+  /* ===========================================================
+     Toast
+  =========================================================== */
+  var toastTimer = null;
+  function toast(msg){
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2400);
+  }
+
+  /* ===========================================================
+     Tabs
+  =========================================================== */
+  var tabCal = document.getElementById("tab-cal");
+  var tabTitles = document.getElementById("tab-titles");
+  var panelCal = document.getElementById("panel-cal");
+  var panelTitles = document.getElementById("panel-titles");
+
+  function activateTab(name){
+    var calActive = name === "cal";
+    tabCal.setAttribute("aria-selected", calActive ? "true" : "false");
+    tabTitles.setAttribute("aria-selected", calActive ? "false" : "true");
+    tabCal.tabIndex = calActive ? 0 : -1;
+    tabTitles.tabIndex = calActive ? -1 : 0;
+    panelCal.hidden = !calActive;
+    panelTitles.hidden = calActive;
+    if(!calActive){ renderTitles(); }
+  }
+  tabCal.addEventListener("click", function(){ activateTab("cal"); });
+  tabTitles.addEventListener("click", function(){ activateTab("titles"); });
+  [tabCal, tabTitles].forEach(function(tabEl, idx, arr){
+    tabEl.addEventListener("keydown", function(e){
+      if(e.key === "ArrowRight" || e.key === "ArrowLeft"){
+        var other = arr[(idx+1) % arr.length];
+        other.focus();
+        other.click();
+        e.preventDefault();
+      }
+    });
+  });
+
+  /* ===========================================================
+     Calendar rendering
+  =========================================================== */
+  var monthLabel = document.getElementById("monthLabel");
+  var calGrid = document.getElementById("calGrid");
+  var monthJump = document.getElementById("monthJump");
+
+  function computeMonthMatrix(year, month){
+    var first = new Date(year, month, 1);
+    var startOffset = (first.getDay() + 6) % 7; // Monday = 0
+    var daysInMonth = new Date(year, month+1, 0).getDate();
+    var totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+    var cells = [];
+    for(var i=0;i<totalCells;i++){
+      var dayNum = i - startOffset + 1;
+      var date = new Date(year, month, dayNum);
+      cells.push({ date: date, inMonth: dayNum >= 1 && dayNum <= daysInMonth });
+    }
+    return cells;
+  }
+
+  function getEventsForDate(key){
+    var list = state.events[key] || [];
+    return list.slice().sort(function(a,b){
+      var diff = (IMPACT_ORDER[b.impact]||0) - (IMPACT_ORDER[a.impact]||0);
+      if(diff !== 0) return diff;
+      return (a.createdAt||0) - (b.createdAt||0);
+    });
+  }
+
+  function titleById(id){
+    if(!id) return null;
+    for(var i=0;i<state.titles.length;i++){ if(state.titles[i].id === id) return state.titles[i]; }
+    return null;
+  }
+
+  function renderCalendar(){
+    monthLabel.textContent = MONTHS_FR[state.viewMonth] + " " + state.viewYear;
+    monthJump.value = state.viewYear + "-" + pad2(state.viewMonth+1);
+
+    var cells = computeMonthMatrix(state.viewYear, state.viewMonth);
+    var tKey = todayKey();
+    var frag = document.createDocumentFragment();
+
+    cells.forEach(function(cell){
+      var key = formatDateKey(cell.date);
+      var dayOfWeek = cell.date.getDay();
+      var isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+      var events = getEventsForDate(key);
+
+      var cellEl = document.createElement("div");
+      cellEl.className = "day-cell" + (cell.inMonth ? "" : " out") + (key === tKey ? " today" : "") + (isWeekend ? " weekend" : "");
+
+      var head = document.createElement("div");
+      head.className = "day-cell-head";
+      var num = document.createElement("span");
+      num.className = "day-num";
+      num.textContent = cell.date.getDate();
+      head.appendChild(num);
+      cellEl.appendChild(head);
+
+      var chipsWrap = document.createElement("div");
+      chipsWrap.className = "day-chips";
+      var maxVisible = 3;
+      events.slice(0, maxVisible).forEach(function(ev){
+        chipsWrap.appendChild(buildChip(ev, key));
+      });
+      if(events.length > maxVisible){
+        var more = document.createElement("button");
+        more.type = "button";
+        more.className = "chip chip-more";
+        more.textContent = "+" + (events.length - maxVisible);
+        more.setAttribute("aria-label", "Voir " + events.length + " catalyseurs le " + formatLongDate(cell.date));
+        more.addEventListener("click", function(e){ e.stopPropagation(); openDayDialog(key, null); });
+        chipsWrap.appendChild(more);
+      }
+      cellEl.appendChild(chipsWrap);
+
+      var addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "day-add";
+      addBtn.textContent = "+";
+      addBtn.setAttribute("aria-label", "Ajouter un catalyseur le " + formatLongDate(cell.date));
+      addBtn.addEventListener("click", function(e){ e.stopPropagation(); openDayDialog(key, null); });
+      cellEl.appendChild(addBtn);
+
+      cellEl.addEventListener("click", function(){ openDayDialog(key, null); });
+
+      frag.appendChild(cellEl);
+    });
+
+    calGrid.innerHTML = "";
+    calGrid.appendChild(frag);
+    renderStats();
+  }
+
+  function buildChip(ev, dateKey){
+    var chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip";
+    var dot = document.createElement("span");
+    dot.className = "chip-dot";
+    dot.style.background = IMPACT_COLOR[ev.impact] || IMPACT_COLOR[""];
+    chip.appendChild(dot);
+
+    var linkedTitle = titleById(ev.investmentTitleId);
+    if(linkedTitle){
+      var tick = document.createElement("span");
+      tick.className = "chip-ticker";
+      tick.textContent = linkedTitle.ticker;
+      chip.appendChild(tick);
+    }
+    var label = document.createElement("span");
+    label.className = "chip-label";
+    label.textContent = ev.title;
+    chip.appendChild(label);
+
+    chip.title = (linkedTitle ? linkedTitle.ticker + " — " : "") + ev.title + (ev.impact ? " (" + ev.impact + ")" : "");
+    chip.setAttribute("aria-label", chip.title);
+    chip.addEventListener("click", function(e){
+      e.stopPropagation();
+      openDayDialog(dateKey, ev.id);
+    });
+    return chip;
+  }
+
+  function renderStats(){
+    var tKey = todayKey();
+    var weekKey = addDaysKey(new Date(), 7);
+    var upcoming = 0, thisWeek = 0;
+    Object.keys(state.events).forEach(function(key){
+      var count = state.events[key].length;
+      if(!count) return;
+      if(key >= tKey){ upcoming += count; }
+      if(key >= tKey && key <= weekKey){ thisWeek += count; }
+    });
+    document.getElementById("statTitles").textContent = state.titles.length;
+    document.getElementById("statUpcoming").textContent = upcoming;
+    document.getElementById("statWeek").textContent = thisWeek;
+  }
+
+  document.getElementById("prevMonth").addEventListener("click", function(){
+    state.viewMonth--;
+    if(state.viewMonth < 0){ state.viewMonth = 11; state.viewYear--; }
+    renderCalendar();
+  });
+  document.getElementById("nextMonth").addEventListener("click", function(){
+    state.viewMonth++;
+    if(state.viewMonth > 11){ state.viewMonth = 0; state.viewYear++; }
+    renderCalendar();
+  });
+  document.getElementById("todayBtn").addEventListener("click", function(){
+    var now = new Date();
+    state.viewYear = now.getFullYear();
+    state.viewMonth = now.getMonth();
+    renderCalendar();
+  });
+  monthJump.addEventListener("change", function(){
+    if(!monthJump.value) return;
+    var parts = monthJump.value.split("-");
+    state.viewYear = Number(parts[0]);
+    state.viewMonth = Number(parts[1]) - 1;
+    renderCalendar();
+  });
+
+  /* ===========================================================
+     Day dialog (list + add/edit form)
+  =========================================================== */
+  var dayDialog = document.getElementById("dayDialog");
+  var dayDialogHeading = document.getElementById("dayDialogHeading");
+  var dayDialogSub = document.getElementById("dayDialogSub");
+  var dayEventsList = document.getElementById("dayEventsList");
+  var dayEventsEmpty = document.getElementById("dayEventsEmpty");
+  var dayEventForm = document.getElementById("dayEventForm");
+  var dayFormHeading = document.getElementById("dayFormHeading");
+  var eventIdInput = document.getElementById("eventId");
+  var eventDateKeyInput = document.getElementById("eventDateKey");
+  var eventTitleSelect = document.getElementById("eventTitleSelect");
+  var eventTitleInput = document.getElementById("eventTitleInput");
+  var eventImpactSelect = document.getElementById("eventImpactSelect");
+  var eventNoteInput = document.getElementById("eventNoteInput");
+  var eventFormError = document.getElementById("eventFormError");
+  var eventDeleteBtn = document.getElementById("eventDeleteBtn");
+  var eventResetBtn = document.getElementById("eventResetBtn");
+  var lastFocusedEl = null;
+
+  function populateTitleSelect(){
+    var current = eventTitleSelect.value;
+    eventTitleSelect.innerHTML = '<option value="">— Aucun —</option>';
+    state.titles
+      .slice()
+      .sort(function(a,b){ return a.ticker.localeCompare(b.ticker); })
+      .forEach(function(t){
+        var opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = t.ticker + (t.name ? " — " + t.name : "");
+        eventTitleSelect.appendChild(opt);
+      });
+    eventTitleSelect.value = current || "";
+  }
+
+  function resetEventForm(dateKey){
+    eventIdInput.value = "";
+    eventDateKeyInput.value = dateKey;
+    eventTitleSelect.value = "";
+    eventTitleInput.value = "";
+    eventImpactSelect.value = "";
+    eventNoteInput.value = "";
+    eventFormError.textContent = "";
+    eventDeleteBtn.hidden = true;
+    dayFormHeading.textContent = "Ajouter un catalyseur";
+    eventTitleInput.focus();
+  }
+
+  function loadEventIntoForm(dateKey, ev){
+    eventIdInput.value = ev.id;
+    eventDateKeyInput.value = dateKey;
+    eventTitleSelect.value = ev.investmentTitleId || "";
+    eventTitleInput.value = ev.title || "";
+    eventImpactSelect.value = ev.impact || "";
+    eventNoteInput.value = ev.note || "";
+    eventFormError.textContent = "";
+    eventDeleteBtn.hidden = false;
+    dayFormHeading.textContent = "Modifier le catalyseur";
+  }
+
+  function renderDayEventsList(dateKey){
+    var events = getEventsForDate(dateKey);
+    dayEventsList.innerHTML = "";
+    dayEventsEmpty.style.display = events.length ? "none" : "block";
+    events.forEach(function(ev){
+      var row = document.createElement("div");
+      row.className = "event-row";
+
+      var dot = document.createElement("span");
+      dot.className = "chip-dot";
+      dot.style.background = IMPACT_COLOR[ev.impact] || IMPACT_COLOR[""];
+      row.appendChild(dot);
+
+      var main = document.createElement("div");
+      main.className = "event-row-main";
+      var linkedTitle = titleById(ev.investmentTitleId);
+      var titleLine = document.createElement("div");
+      titleLine.className = "event-row-title";
+      titleLine.textContent = ev.title;
+      var subLine = document.createElement("div");
+      subLine.className = "event-row-sub";
+      subLine.textContent = (linkedTitle ? linkedTitle.ticker : "Non lié") + (ev.impact ? " · " + ev.impact : "");
+      main.appendChild(titleLine);
+      main.appendChild(subLine);
+      row.appendChild(main);
+
+      var actions = document.createElement("div");
+      actions.className = "event-row-actions";
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "row-btn";
+      editBtn.textContent = "Modifier";
+      editBtn.addEventListener("click", function(){ loadEventIntoForm(dateKey, ev); });
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "row-btn";
+      delBtn.textContent = "Supprimer";
+      delBtn.addEventListener("click", function(){
+        if(confirm("Supprimer ce catalyseur ?")){
+          deleteEvent(dateKey, ev.id);
+          renderDayEventsList(dateKey);
+          renderCalendar();
+          resetEventForm(dateKey);
+          toast("Catalyseur supprimé.");
+        }
+      });
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+      row.appendChild(actions);
+
+      dayEventsList.appendChild(row);
+    });
+  }
+
+  function openDayDialog(dateKey, focusEventId){
+    lastFocusedEl = document.activeElement;
+    populateTitleSelect();
+    var date = parseDateKey(dateKey);
+    dayDialogHeading.textContent = "Catalyseurs";
+    dayDialogSub.textContent = formatLongDate(date);
+    renderDayEventsList(dateKey);
+
+    if(focusEventId){
+      var ev = (state.events[dateKey]||[]).find(function(e){ return e.id === focusEventId; });
+      if(ev){ loadEventIntoForm(dateKey, ev); }
+      else { resetEventForm(dateKey); }
+    } else {
+      resetEventForm(dateKey);
+    }
+
+    if(typeof dayDialog.showModal === "function"){
+      dayDialog.showModal();
+    } else {
+      alert("Ton navigateur ne supporte pas les fenêtres modales natives (<dialog>). Essaie une version récente de Chrome, Firefox, Edge ou Safari.");
+    }
+  }
+
+  function closeDayDialog(){
+    dayDialog.close();
+  }
+  document.getElementById("dayDialogClose").addEventListener("click", closeDayDialog);
+  dayDialog.addEventListener("click", function(e){ if(e.target === dayDialog) closeDayDialog(); });
+  dayDialog.addEventListener("close", function(){
+    if(lastFocusedEl && document.contains(lastFocusedEl)) lastFocusedEl.focus();
+    renderCalendar();
+  });
+  eventResetBtn.addEventListener("click", function(){ resetEventForm(eventDateKeyInput.value); });
+
+  function upsertEvent(dateKey, payload){
+    if(!state.events[dateKey]) state.events[dateKey] = [];
+    if(payload.id){
+      var list = state.events[dateKey];
+      var idx = list.findIndex(function(e){ return e.id === payload.id; });
+      if(idx > -1){
+        list[idx] = Object.assign({}, list[idx], payload, { updatedAt: Date.now() });
+      }
+    } else {
+      payload.id = uid();
+      payload.createdAt = Date.now();
+      payload.updatedAt = Date.now();
+      state.events[dateKey].push(payload);
+    }
+    saveEvents();
+  }
+
+  function deleteEvent(dateKey, id){
+    if(!state.events[dateKey]) return;
+    state.events[dateKey] = state.events[dateKey].filter(function(e){ return e.id !== id; });
+    if(state.events[dateKey].length === 0) delete state.events[dateKey];
+    saveEvents();
+  }
+
+  dayEventForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var dateKey = eventDateKeyInput.value;
+    var titleText = eventTitleInput.value.trim();
+    if(!titleText){
+      eventFormError.textContent = "Le nom du catalyseur est requis.";
+      eventTitleInput.focus();
+      return;
+    }
+    if(!dateKey){
+      eventFormError.textContent = "Date invalide.";
+      return;
+    }
+    eventFormError.textContent = "";
+    var payload = {
+      id: eventIdInput.value || null,
+      title: titleText,
+      note: eventNoteInput.value.trim(),
+      investmentTitleId: eventTitleSelect.value || null,
+      impact: eventImpactSelect.value || ""
+    };
+    var isNew = !payload.id;
+    upsertEvent(dateKey, payload);
+    renderDayEventsList(dateKey);
+    renderCalendar();
+    if(isNew){
+      resetEventForm(dateKey);
+    }
+    toast(isNew ? "Catalyseur ajouté." : "Catalyseur mis à jour.");
+  });
+
+  eventDeleteBtn.addEventListener("click", function(){
+    var dateKey = eventDateKeyInput.value;
+    var id = eventIdInput.value;
+    if(!id) return;
+    if(confirm("Supprimer ce catalyseur ?")){
+      deleteEvent(dateKey, id);
+      renderDayEventsList(dateKey);
+      renderCalendar();
+      resetEventForm(dateKey);
+      toast("Catalyseur supprimé.");
+    }
+  });
+
+  /* ===========================================================
+     Titles page
+  =========================================================== */
+  var titlesGrid = document.getElementById("titlesGrid");
+  var titleSearchInput = document.getElementById("titleSearch");
+
+  function getUpcomingEventForTitle(titleId){
+    var tKey = todayKey();
+    var keys = Object.keys(state.events).filter(function(k){ return k >= tKey; }).sort();
+    for(var i=0;i<keys.length;i++){
+      var match = state.events[keys[i]].find(function(e){ return e.investmentTitleId === titleId; });
+      if(match) return { date: keys[i], event: match };
+    }
+    return null;
+  }
+
+  function countEventsForTitle(titleId){
+    var count = 0;
+    Object.keys(state.events).forEach(function(k){
+      state.events[k].forEach(function(e){ if(e.investmentTitleId === titleId) count++; });
+    });
+    return count;
+  }
+
+  function renderTitles(){
+    var query = state.titleSearch.trim().toLowerCase();
+    var filtered = state.titles.filter(function(t){
+      if(!query) return true;
+      return t.ticker.toLowerCase().indexOf(query) > -1 || (t.name||"").toLowerCase().indexOf(query) > -1;
+    }).sort(function(a,b){ return a.ticker.localeCompare(b.ticker); });
+
+    titlesGrid.innerHTML = "";
+
+    if(state.titles.length === 0){
+      titlesGrid.innerHTML = '<div class="empty-state"><strong>Aucun titre pour l’instant</strong>Ajoute ton premier titre pour commencer à suivre ses catalyseurs sur le calendrier.</div>';
+      return;
+    }
+    if(filtered.length === 0){
+      titlesGrid.innerHTML = '<div class="empty-state"><strong>Aucun résultat</strong>Aucun titre ne correspond à « ' + escapeHtml(state.titleSearch) + ' ».</div>';
+      return;
+    }
+
+    filtered.forEach(function(t){
+      var card = document.createElement("div");
+      card.className = "title-card";
+
+      var top = document.createElement("div");
+      top.className = "title-card-top";
+      var left = document.createElement("div");
+      left.innerHTML = '<div class="title-ticker">' + escapeHtml(t.ticker) + '</div>' +
+                        (t.name ? '<div class="title-name">' + escapeHtml(t.name) + '</div>' : "");
+      var count = countEventsForTitle(t.id);
+      var countBadge = document.createElement("span");
+      countBadge.className = "title-count";
+      countBadge.textContent = count + (count === 1 ? " catalyseur" : " catalyseurs");
+      top.appendChild(left);
+      top.appendChild(countBadge);
+      card.appendChild(top);
+
+      if(t.notes){
+        var notes = document.createElement("div");
+        notes.className = "title-notes";
+        notes.textContent = t.notes;
+        card.appendChild(notes);
+      }
+
+      var next = document.createElement("div");
+      next.className = "title-next";
+      var upcoming = getUpcomingEventForTitle(t.id);
+      if(upcoming){
+        var d = parseDateKey(upcoming.date);
+        next.innerHTML = "Prochain catalyseur : <strong>" + escapeHtml(d.toLocaleDateString("fr-CA")) + "</strong> — " + escapeHtml(upcoming.event.title);
+      } else {
+        next.textContent = "Aucun catalyseur planifié pour l'instant.";
+      }
+      card.appendChild(next);
+
+      var actions = document.createElement("div");
+      actions.className = "title-card-actions";
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn";
+      editBtn.textContent = "Modifier";
+      editBtn.addEventListener("click", function(){ openTitleDialog(t.id); });
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-danger";
+      delBtn.textContent = "Supprimer";
+      delBtn.addEventListener("click", function(){
+        if(confirm("Supprimer le titre " + t.ticker + " ? Les catalyseurs déjà planifiés seront conservés mais détachés de ce titre.")){
+          deleteTitle(t.id);
+          toast("Titre supprimé.");
+        }
+      });
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+      card.appendChild(actions);
+
+      titlesGrid.appendChild(card);
+    });
+  }
+
+  titleSearchInput.addEventListener("input", function(){
+    state.titleSearch = titleSearchInput.value;
+    renderTitles();
+  });
+
+  /* ===========================================================
+     Title dialog
+  =========================================================== */
+  var titleDialog = document.getElementById("titleDialog");
+  var titleDialogHeading = document.getElementById("titleDialogHeading");
+  var titleForm = document.getElementById("titleForm");
+  var titleIdInput = document.getElementById("titleId");
+  var titleTickerInput = document.getElementById("titleTicker");
+  var titleNameInput = document.getElementById("titleName");
+  var titleNotesInput = document.getElementById("titleNotes");
+  var titleFormError = document.getElementById("titleFormError");
+  var titleDeleteBtn = document.getElementById("titleDeleteBtn");
+  var lastFocusedTitleEl = null;
+
+  function openTitleDialog(titleId){
+    lastFocusedTitleEl = document.activeElement;
+    titleFormError.textContent = "";
+    if(titleId){
+      var t = titleById(titleId);
+      if(!t) return;
+      titleDialogHeading.textContent = "Modifier le titre";
+      titleIdInput.value = t.id;
+      titleTickerInput.value = t.ticker;
+      titleNameInput.value = t.name || "";
+      titleNotesInput.value = t.notes || "";
+      titleDeleteBtn.hidden = false;
+    } else {
+      titleDialogHeading.textContent = "Nouveau titre";
+      titleIdInput.value = "";
+      titleTickerInput.value = "";
+      titleNameInput.value = "";
+      titleNotesInput.value = "";
+      titleDeleteBtn.hidden = true;
+    }
+    if(typeof titleDialog.showModal === "function"){
+      titleDialog.showModal();
+      titleTickerInput.focus();
+    } else {
+      alert("Ton navigateur ne supporte pas les fenêtres modales natives (<dialog>). Essaie une version récente de Chrome, Firefox, Edge ou Safari.");
+    }
+  }
+  function closeTitleDialog(){ titleDialog.close(); }
+
+  document.getElementById("addTitleBtn").addEventListener("click", function(){ openTitleDialog(null); });
+  document.getElementById("titleDialogClose2").addEventListener("click", closeTitleDialog);
+  document.getElementById("titleCancelBtn").addEventListener("click", closeTitleDialog);
+  titleDialog.addEventListener("click", function(e){ if(e.target === titleDialog) closeTitleDialog(); });
+  titleDialog.addEventListener("close", function(){
+    if(lastFocusedTitleEl && document.contains(lastFocusedTitleEl)) lastFocusedTitleEl.focus();
+    renderTitles();
+  });
+
+  function deleteTitle(id){
+    state.titles = state.titles.filter(function(t){ return t.id !== id; });
+    saveTitles();
+    Object.keys(state.events).forEach(function(k){
+      state.events[k].forEach(function(e){
+        if(e.investmentTitleId === id) e.investmentTitleId = null;
+      });
+    });
+    saveEvents();
+    renderTitles();
+    renderCalendar();
+  }
+
+  titleForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var ticker = titleTickerInput.value.trim().toUpperCase();
+    var name = titleNameInput.value.trim();
+    var notes = titleNotesInput.value.trim();
+    var id = titleIdInput.value || null;
+
+    if(!ticker){
+      titleFormError.textContent = "Le symbole est requis.";
+      titleTickerInput.focus();
+      return;
+    }
+    var duplicate = state.titles.find(function(t){ return t.ticker.toUpperCase() === ticker && t.id !== id; });
+    if(duplicate){
+      titleFormError.textContent = "Ce symbole existe déjà dans ta liste de titres.";
+      titleTickerInput.focus();
+      return;
+    }
+    titleFormError.textContent = "";
+
+    if(id){
+      var t = titleById(id);
+      t.ticker = ticker;
+      t.name = name;
+      t.notes = notes;
+    } else {
+      state.titles.push({ id: uid(), ticker: ticker, name: name, notes: notes, createdAt: Date.now() });
+    }
+    saveTitles();
+    toast(id ? "Titre mis à jour." : "Titre ajouté.");
+    closeTitleDialog();
+  });
+
+  titleDeleteBtn.addEventListener("click", function(){
+    var id = titleIdInput.value;
+    if(!id) return;
+    var t = titleById(id);
+    if(confirm("Supprimer le titre " + (t?t.ticker:"") + " ? Les catalyseurs déjà planifiés seront conservés mais détachés de ce titre.")){
+      deleteTitle(id);
+      toast("Titre supprimé.");
+      closeTitleDialog();
+    }
+  });
+
+  /* ===========================================================
+     Init
+  =========================================================== */
+  loadState();
+  renderCalendar();
+  renderTitles();
+})();
+</script>
+</body>
+</html>
